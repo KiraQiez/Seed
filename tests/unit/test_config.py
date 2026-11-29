@@ -37,6 +37,7 @@ def test_overrides() -> None:
         'version = 1\nunknown = "private-value"\n[database]\nurl_env = "DATABASE_URL"\n',
         STARTER + 'password = "private-value"\n',
         STARTER + '[generation]\nlocale = "private-value"\n',
+        STARTER + '[safety]\nenvironment = "private-value"\n',
         STARTER + '[rules.users.age]\ngenerator = "integer"\nmin = "private-value"\n',
         STARTER + '[rules.users.age]\ngenerator = "decimal"\nmin = "NaN"\n',
         STARTER + '[rules.users.age]\ngenerator = "choice"\nvalues = [1, 1]\n',

@@ -10,7 +10,7 @@ from sqlalchemy import URL, Connection, text
 from sqlalchemy.engine import Transaction
 from sqlalchemy.exc import SAWarning, SQLAlchemyError
 
-from seed.config import ConfigError, SeedConfig
+from seed.config import SAFETY_PLACEHOLDER, ConfigError, SeedConfig
 from seed.metadata import Inspection, TableId
 from seed.planning.plan import GenerationPlan, PlanRequest, build_plan
 from seed.postgres.connection import DatabaseError, read_snapshot
@@ -57,7 +57,12 @@ class ApprovedPlan:
 def check_target(config: SeedConfig, url: URL) -> None:
     """Require an independently configured safe environment and exact URL target."""
     target = config.safety.target
-    if config.safety.environment not in {"development", "test"} or target is None:
+    # Require an explicit database even if the URL happens to match the starter placeholder.
+    if (
+        config.safety.environment not in {"development", "test"}
+        or target is None
+        or target.database == SAFETY_PLACEHOLDER
+    ):
         raise ApplyError("TARGET_REQUIRED", "Apply requires a development or test target.")
     if (target.host, target.port, target.database, target.schema_name) != (
         url.host,

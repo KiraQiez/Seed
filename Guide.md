@@ -18,7 +18,7 @@ seed init --interactive
 
 Press Enter for the `public` schema, enter `customers`, then press Enter to accept **10** rows. Press Enter again to finish and save `seed.toml`.
 
-For Seed 0.1.0 or manual setup, run `seed init` and add these lines to the end of `seed.toml`.
+For manual setup, run `seed init`. Uncomment the `[tables.customers]` example in `seed.toml`, or add these lines if your starter has no table example.
 
 ```toml
 [tables.customers]
@@ -55,7 +55,7 @@ seed validate --dataset
 
 ### Optional custom values and rules
 
-Add rules to `seed.toml` under `[rules.TABLE.COLUMN]`. This rule uses the `email` column from the walkthrough and makes its generated values unique.
+Uncomment the `[rules.customers.email]` example in `seed.toml` or add it if your starter has no column rule example. This rule uses the `email` column from the walkthrough and makes its generated values unique.
 
 ```toml
 [rules.customers.email]
@@ -77,11 +77,12 @@ Open `seed-export/dataset.json` to see the generated rows. The `manifest.json` f
 
 ## 4. Insert the rows into PostgreSQL
 
-To use the rows in your test database, add the settings below to `seed.toml`. Match the host, port, database name, and schema to your own connection.
+To insert the rows, replace `CHANGE_ME` in `safety.environment` with `development` or `test`, and replace `CHANGE_ME` in `safety.target.database` with the exact database name from your URL. Match the host, port, and schema to your target. The values below are for the disposable database in this guide. If your starter has no active safety sections, add them using this example.
 
 ```toml
 [safety]
 environment = "test"
+allow_existing_data = false
 
 [safety.target]
 host = "127.0.0.1"

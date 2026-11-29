@@ -47,6 +47,8 @@ uv and pipx work on macOS, Linux, and Windows. Seed requires Python 3.12 or newe
 
 Start with `seed init --interactive` to choose tables and row counts. Set `DATABASE_URL` for your development or test database, then run `seed preview` to see sample rows.
 
+The generated `seed.toml` explains each setting and includes examples for table selection and column rules. Before `seed apply`, replace the `CHANGE_ME` values in `[safety]` and `[safety.target]` and check that the target matches your database connection.
+
 The [beginner guide](Guide.md) walks through setup, preview, export, and the checks before inserting rows. It also includes a disposable PostgreSQL example.
 
 ## Run from source

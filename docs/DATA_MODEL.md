@@ -17,6 +17,8 @@ Seed reads UTF-8 `seed.toml` with `tomllib` and strict Pydantic validation. Requ
 | `tables.<name>.rows`, `tables.<name>.reuse_existing` | Effective default count, and `false`. Reuse requires explicit `rows = 0` and is live-only. |
 | `rules.<table>.<column>` | Optional built-in generator rule or scalar null/uniqueness override |
 
+The starter sets `safety.environment` and `safety.target.database` to `CHANGE_ME`. The environment placeholder is treated as unset, and the database placeholder cannot be used as an apply target. Preview and export can use the starter with those values in place.
+
 CLI overrides take precedence over the TOML file, then built-in defaults. Read `--config PATH` or `./seed.toml`. Use repeatable `--table` to replace the initial selection from `[tables]`. With neither, select all ordinary user tables in the schema. Expand parents only for tables generating rows. Zero-row reused parents are terminal dependencies and require either eligible existing keys for live apply or an entirely null eligible edge. A CLI count override conflicting with reuse is invalid. Apply requires a positive total. Seed reads credentials only from the named environment variable.
 
 TOML table and column keys are exact unqualified names. CLI `--table` accepts `table` or `schema.table` with exact case. Quote components containing dots or double quotes, and double embedded quotes. For example, `--table '"public"."Order.Items"'` selects the literal `Order.Items` in `public`.

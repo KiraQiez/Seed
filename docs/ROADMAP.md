@@ -38,6 +38,7 @@ P0 marks core, safety, or release gates. P1 marks other required MVP work. Requi
   - **Dependencies** `SEED-102`, `SEED-103` · **Requirements** `FR-001`, `FR-009`
   - Add `init` with a validated starter file and exclusive creation. **Verify.** Run `uv run pytest tests/unit`. Repeated `init` leaves original bytes intact and handles an existing symlink or directory safely.
   - **Verified.** Twenty-one unit cases passed on Python 3.15, including concurrent publication, idempotence, JSON output, and symlink and directory refusal.
+  - **Starter update verified.** Both modes write documented defaults, editable safety placeholders, and commented table and column rule examples. `just check` passed with 100 unit tests. On PostgreSQL 17, `just test-integration` passed 22 cases and `just test-e2e` passed 9, including preview with the placeholders, dry-run refusal before editing them, and successful apply after filling in the target in both setup modes.
 - [x] **SEED-105 · Establish developer quality gates** · P0
   - **Dependencies** `SEED-102`, `SEED-103` · **Requirements** `NFR-004`, `NFR-005`
   - Configure pytest, Ruff, Mypy, Just, and GitHub Actions for lint, typing, unit tests, and builds. **Verify.** Run the documented direct quality commands and their Just equivalents. CI exercises the planned Python matrix with no database required.

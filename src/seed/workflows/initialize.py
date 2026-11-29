@@ -7,16 +7,85 @@ from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from seed.config import parse_config
+from seed.config import SAFETY_PLACEHOLDER, parse_config
 from seed.planning.selection import MAX_ROWS
 
-STARTER = """\
+
+def _starter_config(schema: str = "public") -> str:
+    quoted_schema = json.dumps(schema, ensure_ascii=False)
+    return f"""\
+# Seed configuration format version. Keep this at 1.
 version = 1
 
 [database]
+# Seed supports the PostgreSQL driver.
 driver = "postgresql"
+# Set this environment variable to your development or test database URL.
 url_env = "DATABASE_URL"
-schema = "public"
+# Exact name of the schema containing the tables you want to seed.
+schema = {quoted_schema}
+# Seconds to wait for a connection (2–60).
+connect_timeout = 5
+
+[generation]
+# Rows per selected table unless overridden for that table.
+default_rows = 100
+# Rows processed in each batch (1–10,000).
+batch_size = 1000
+# Faker locale for generated names, addresses, and other localized values.
+locale = "en_US"
+# Change this number to generate a different dataset. Reuse it to repeat a run.
+random_seed = 0
+# Fixed timestamp used to generate dates and times. Include a UTC offset.
+reference_time = 2025-01-01T00:00:00Z
+# Default chance of generating NULL in nullable columns, from 0 to 1.
+null_rate = 0.05
+
+# Fill in this section before running seed apply or seed apply --dry-run.
+[safety]
+# Set to "development" for a development database or "test" for a test database.
+environment = "{SAFETY_PLACEHOLDER}"
+# Set to true only if you intend to append rows to tables that already have data.
+allow_existing_data = false
+
+# Seed verifies this target against your connection before any writes.
+[safety.target]
+# Host in your database URL. Use 127.0.0.1 for the guide's local database.
+host = "127.0.0.1"
+# Port in your database URL. The guide uses 55432. PostgreSQL usually uses 5432.
+port = 55432
+# Exact database name from your URL. The guide uses "seed_demo".
+database = "{SAFETY_PLACEHOLDER}"
+# Exact schema name. Match the schema Seed selects for this run.
+schema = {quoted_schema}
+
+# Without any table sections, Seed selects all ordinary tables in the schema.
+# Add a section per table you want to select, using its exact name.
+# [tables.customers]
+# Number of new rows to generate for this table.
+# rows = 10
+
+# Reuse keys from an existing parent table during seed apply.
+# [tables.countries]
+# rows = 0
+# reuse_existing = true
+
+# Optional column overrides. Use an existing table and column name.
+# [rules.customers.email]
+# Generate unique email addresses across the new rows.
+# generator = "email"
+# unique = true
+
+# Pick from a fixed list of values allowed by the column.
+# [rules.customers.status]
+# generator = "choice"
+# values = ["active", "pending"]
+
+# Generate integers between inclusive bounds.
+# [rules.customers.age]
+# generator = "integer"
+# min = 18
+# max = 65
 """
 
 
@@ -32,7 +101,7 @@ def _publish(path: Path, starter: Callable[[], str] | None) -> bool:
     if _existing_regular_file(path):
         return False
 
-    contents = starter() if starter is not None else STARTER
+    contents = starter() if starter is not None else _starter_config()
     parse_config(contents)
     with TemporaryDirectory(prefix=".seed-init-", dir=path.parent) as directory:
         staged = Path(directory) / "seed.toml"
@@ -55,9 +124,7 @@ def guided_starter(prompt: Callable[[str], str], feedback: Callable[[str], None]
             break
         feedback("Enter a schema name with printable characters.")
 
-    contents = STARTER.replace(
-        'schema = "public"', f"schema = {json.dumps(schema, ensure_ascii=False)}"
-    )
+    contents = _starter_config(schema)
     tables: set[str] = set()
     remaining = MAX_ROWS
     while remaining:
@@ -83,7 +150,10 @@ def guided_starter(prompt: Callable[[str], str], feedback: Callable[[str], None]
             feedback(f"Enter a whole number from 1 to {remaining:,}.")
         tables.add(table)
         remaining -= rows
-        contents += f"\n[tables.{json.dumps(table, ensure_ascii=False)}]\nrows = {rows}\n"
+        contents += (
+            f"\n[tables.{json.dumps(table, ensure_ascii=False)}]\n"
+            f"# Number of new rows to generate for this table.\nrows = {rows}\n"
+        )
     return contents
 
 

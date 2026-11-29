@@ -314,7 +314,7 @@ _HINTS = {
     "CONFIG_INVALID": "Check seed.toml and the environment variable named in database.url_env.",
     "CONNECTION_FAILED": "Check the connection URL and confirm that PostgreSQL is running.",
     "CONNECTION_TIMEOUT": "Check that PostgreSQL is reachable from this terminal.",
-    "TARGET_REQUIRED": "Set the target in seed.toml, then run seed apply --dry-run.",
+    "TARGET_REQUIRED": "Set safety.environment and safety.target in seed.toml, then retry.",
     "TARGET_MISMATCH": "Compare the configured target with your database URL and selected schema.",
     "TARGET_NOT_EMPTY": "Use an empty test table, or save the generated rows with seed export.",
     "OUTPUT_EXISTS": "Choose a fresh directory with --output.",

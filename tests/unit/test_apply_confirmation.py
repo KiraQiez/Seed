@@ -40,6 +40,17 @@ def test_apply_requires_an_independent_normalized_exact_target() -> None:
         check_target(parse_config(_BASE + _TARGET, schema="other"), url)
 
 
+@pytest.mark.parametrize(
+    ("environment", "database"), [("CHANGE_ME", "my_database"), ("test", "CHANGE_ME")]
+)
+def test_apply_refuses_each_starter_placeholder(environment: str, database: str) -> None:
+    target = _TARGET.replace('"test"', f'"{environment}"').replace('"my_database"', f'"{database}"')
+    url = parse_database_url(f"postgresql://u:p@localhost:5544/{database}", {})
+    with pytest.raises(ApplyError) as caught:
+        check_target(parse_config(_BASE + target), url)
+    assert caught.value.code == "TARGET_REQUIRED"
+
+
 def test_confirmation_and_dry_run_options() -> None:
     with pytest.raises(ConfigError):
         validate_apply_options(yes=True, dry_run=True)

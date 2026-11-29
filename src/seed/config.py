@@ -13,6 +13,8 @@ from typing import Annotated, Literal, Self
 from faker.config import AVAILABLE_LOCALES
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+SAFETY_PLACEHOLDER = "CHANGE_ME"
+
 type Identifier = Annotated[str, Field(min_length=1, pattern=r"^[^\x00]+$")]
 type Rows = Annotated[int, Field(ge=0, le=100_000)]
 type Probability = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
@@ -105,6 +107,12 @@ class SafetyConfig(ConfigModel):
     environment: Literal["development", "test"] | None = None
     allow_existing_data: bool = False
     target: WriteTarget | None = None
+
+    @field_validator("environment", mode="before")
+    @classmethod
+    def unset_starter_environment(cls, value: object) -> object:
+        """Let preview and export load a starter with no write environment chosen."""
+        return None if value == SAFETY_PLACEHOLDER else value
 
 
 class TableConfig(ConfigModel):

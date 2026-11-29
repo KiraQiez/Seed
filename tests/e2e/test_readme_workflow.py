@@ -54,7 +54,7 @@ def test_guide_walkthrough(postgres: PostgresFixture, tmp_path: Path, setup: str
     env.update(DATABASE_URL=target.url, PYTHONIOENCODING="utf-8")
     seed = Path(sys.executable).with_name("seed.exe" if os.name == "nt" else "seed")
 
-    def run(*args: str) -> str:
+    def run(*args: str, expected_status: int = 0) -> str:
         process = subprocess.run(
             [str(seed), *args],
             cwd=tmp_path,
@@ -65,7 +65,7 @@ def test_guide_walkthrough(postgres: PostgresFixture, tmp_path: Path, setup: str
             timeout=30,
             check=False,
         )
-        assert process.returncode == 0, process.stdout + process.stderr
+        assert process.returncode == expected_status, process.stdout + process.stderr
         assert postgres.env["SEED_FIXTURE_PASSWORD"] not in process.stdout + process.stderr
         return process.stdout
 
@@ -75,27 +75,22 @@ def test_guide_walkthrough(postgres: PostgresFixture, tmp_path: Path, setup: str
         _guided_init(seed, tmp_path, env)
     else:
         run("init")
-        with config.open("a", encoding="utf-8") as stream:
-            stream.write("""
-[tables.customers]
-rows = 10
-""")
+        contents = config.read_text(encoding="utf-8")
+        contents = contents.replace("# [tables.customers]", "[tables.customers]")
+        contents = contents.replace("# rows = 10", "rows = 10")
+        config.write_text(contents, encoding="utf-8")
     assert "10 planned rows" in run("plan")
     assert "3 of 10 rows" in run("preview", "--limit", "3")
     assert "Validation passed" in run("validate", "--dataset")
     assert "Exported 10 rows as JSON" in run("export", "--format", "json")
     assert target.sql("SELECT count(*) FROM public.customers") == "0"
+    assert "TARGET_REQUIRED" in run("apply", "--dry-run", "--json", expected_status=5)
 
-    with config.open("a", encoding="utf-8") as stream:
-        stream.write(f"""
-[safety]
-environment = "test"
-[safety.target]
-host = "127.0.0.1"
-port = {target.port}
-database = "{target.database}"
-schema = "public"
-""")
+    contents = config.read_text(encoding="utf-8")
+    contents = contents.replace('environment = "CHANGE_ME"', 'environment = "test"')
+    contents = contents.replace('database = "CHANGE_ME"', f'database = "{target.database}"')
+    contents = contents.replace("port = 55432", f"port = {target.port}")
+    config.write_text(contents, encoding="utf-8")
     assert "Dry-run passed. No rows written." in run("apply", "--dry-run")
     assert target.sql("SELECT count(*) FROM public.customers") == "0"
     assert "Committed 10 rows" in run("apply", "--yes")
